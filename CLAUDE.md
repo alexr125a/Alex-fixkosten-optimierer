@@ -2,37 +2,25 @@
 
 ## Worum es geht
 Ein Web-Tool, mit dem man seine regelmäßigen Kosten erfasst, auf den Monat umrechnet und durchspielt, wo man sparen kann.
-Es startete als Claude-Artefakt (Version 1, `index.html` in diesem Repo) und soll jetzt ein **sauberes, eigenständiges Tool** werden, das auch **Freunde** benutzen können.
-Das Tool soll später um weitere Funktionen („Stationen“) erweitert werden.
+Es startete als Claude-Artefakt und ist jetzt ein eigenständiges Tool, das auch Freunde benutzen können.
+Neue Funktionen kommen als weitere „Stationen“ dazu.
 
-## Über mich
-- Alex, KFZ-Mechatroniker, **Einsteiger beim Programmieren** – ich will dabei lernen
-- Bitte auf **Deutsch** antworten und jede Code-Änderung kurz erklären (was und warum)
-- Ich arbeite am Windows-PC und am iPhone, später auf einem MacBook
+Online: https://alexr125a.github.io/Alex-fixkosten-optimierer/
 
-## Entscheidungen (06.12.2026)
-- Gebaut wird mit **Claude Code**, Code liegt in diesem **öffentlichen GitHub-Repository**
-- Veröffentlicht wird über **GitHub Pages** (kostenlos, öffentliches Repo)
-- Daten bleiben **lokal auf dem Gerät** der Person (keine Server, keine Konten); niemand sieht die Daten anderer
+## So arbeiten wir
+- Auf **Deutsch** antworten, jede Code-Änderung kurz und einsteigerfreundlich erklären (was und warum)
+- Kleine Schritte, nach jedem Schritt erklären und testen lassen, erst dann committen
+
+## Entscheidungen
+- Code in diesem öffentlichen GitHub-Repository, veröffentlicht über **GitHub Pages** (jeder Push auf `main` geht live)
+- Einfaches HTML/CSS/JS ohne Framework und ohne Bau-Schritt:
+  `index.html` (Aufbau), `style.css` (Aussehen), `app.js` (Logik)
+- Daten bleiben **lokal auf dem Gerät** (`localStorage`, Schlüssel `fixkosten-v1`) – keine Server, keine Konten
 - Backup/Umzug zwischen Geräten über **Export/Import**
-- Am iPhone soll man es über „Zum Home-Bildschirm“ wie eine App nutzen können
+- iPhone: „Zum Home-Bildschirm“; echte App-Optik/Offline (PWA) kommt später
 
-## Stand Version 1 (`index.html`)
-- **Erfassen:** Bezeichnung, Betrag, Intervall (monatlich / vierteljährlich / jährlich), Kategorie; Summe pro Monat und Jahr; Balken nach Intervall
-- Umrechnung: vierteljährlich ÷ 3, jährlich ÷ 12
-- **Optimieren:** Posten wegschalten oder neuen Betrag eintragen → Ersparnis pro Monat und Jahr; „Als neue Fixkosten übernehmen“ (mit Rückgängig)
-- Navigation als U-Bahn-Linie: jede Funktion = eine Station, neue Funktionen = neue Stationen
-- ⚠️ Version 1 speichert über `claude.use("db")` (nur im Claude-Artefakt verfügbar) mit Fallback auf `localStorage`. Außerhalb von Claude muss das durch reine lokale Speicherung ersetzt werden.
-
-## Geklärt (06.12.2026) – Freunde-Version
-- [x] **Name:** „Alex' Fixkosten Optimierer“
-- [x] **Funktionen:** Erfassen + Optimieren wie bisher, neu dazu nur **Export/Import** (Backup als Datei).
-      Später möglich: Einkommen gegenüberstellen, Kategorien-Diagramm, Fälligkeiten von Jahreszahlungen
-- [x] **Technik:** einfaches HTML/CSS/JS ohne Framework und ohne Bau-Schritt – drei Dateien:
-      `index.html` (Aufbau), `style.css` (Aussehen), `app.js` (Logik)
-- [x] **PWA/Offline:** später, erst die Funktionen fertig bauen
-- Projektordner: `~/Desktop/fixkosten-optimierer`
-
-## Arbeitsweise
-- Kleine Schritte, nach jedem Schritt kurz erklären und testen lassen
-- Projektnotiz im Obsidian-Vault: `SBC/03 Projekte/Tools/Apps/Fixkosten-Rechner.md`
+## Funktionen
+- **Erfassen:** Bezeichnung, Betrag, Intervall (monatlich / vierteljährlich ÷ 3 / jährlich ÷ 12), Kategorie; Summe pro Monat und Jahr
+- **Optimieren:** Posten wegschalten oder neuen Betrag eintragen → Ersparnis; „Als neue Fixkosten übernehmen“ (mit Rückgängig)
+- Navigation als U-Bahn-Linie: jede Funktion = eine Station
+- Als Nächstes: **Export/Import**. Später möglich: Einkommen gegenüberstellen, Kategorien-Diagramm, Fälligkeiten von Jahreszahlungen
