@@ -95,27 +95,34 @@ function route(){const v=location.hash==='#optimieren'?'optimieren':'erfassen';
   document.querySelectorAll('.stop[data-v]').forEach(a=>a.dataset.v===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
 window.addEventListener('hashchange',route);route();
 
-/* Speichern: Claude-Datenbank (privat, geräteübergreifend), sonst Browser */
-const KEY='fixkosten-v1';let ref=null,mode='local',timer=null,busy=false,again=false;
+/* Speichern: nur im Browser auf diesem Gerät (localStorage).
+   Kein Server, kein Konto – niemand außer dir sieht die Daten.
+   Der Schlüssel bleibt "fixkosten-v1", damit schon gespeicherte Daten erhalten bleiben. */
+const KEY='fixkosten-v1';
 const setS=t=>$('saveState').textContent=t;
-function save(){clearTimeout(timer);setS('Ungespeichert…');timer=setTimeout(flush,600)}
-async function flush(){if(busy){again=true;return}busy=true;
-  try{if(ref){await ref.set({items:state.items,updated:Date.now()});setS('Gespeichert')}
-    else{localStorage.setItem(KEY,JSON.stringify(state));setS('Nur in diesem Browser gespeichert')}}
-  catch(err){setS('Speichern fehlgeschlagen')}
-  busy=false;if(again){again=false;flush()}}
-function loadLocal(){try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&Array.isArray(s.items))state=s}catch(e){}}
-async function init(){
-  let done=false;const to=setTimeout(()=>{if(!done){done=true;loadLocal();renderAll();setS('Offline – nur in diesem Browser')}},10000);
-  try{const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
-    if(db&&user){const id=await user.id();ref=db.collection('data/users/'+id).doc('fixkosten');
-      mode='db';
-      try{const snap=await ref.get();const d=snap&&(typeof snap.data==='function'?snap.data():(snap.data!==undefined?snap.data:snap));
-        if(d&&Array.isArray(d.items))state={items:d.items}}catch(e){/* noch kein Dokument */}}
-  }catch(e){ref=null}
-  if(done)return;done=true;clearTimeout(to);
-  if(mode!=='db')loadLocal();
-  renderAll();setS(mode==='db'?'Gespeichert':'Nur in diesem Browser gespeichert')}
+
+// Wird nach jeder Änderung aufgerufen und schreibt alles sofort in den Browser-Speicher.
+function save(){
+  try{
+    localStorage.setItem(KEY,JSON.stringify(state));
+    setS('Auf diesem Gerät gespeichert');
+  }catch(err){
+    // z. B. privater Modus in Safari oder Speicher voll
+    setS('Speichern nicht möglich');
+  }
+}
+
+// Wird einmal beim Start aufgerufen und holt die gespeicherten Daten zurück.
+function load(){
+  try{
+    const saved=JSON.parse(localStorage.getItem(KEY)||'null');
+    if(saved&&Array.isArray(saved.items))state={items:saved.items};
+    setS('Auf diesem Gerät gespeichert');
+  }catch(err){
+    setS('Speichern nicht möglich');
+  }
+}
+
+load();
 renderAll();
-if(window.claude&&claude.use)init();else{loadLocal();renderAll();setS('Nur in diesem Browser gespeichert')}
 }
