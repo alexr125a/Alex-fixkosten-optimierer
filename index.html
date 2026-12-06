@@ -6,40 +6,10 @@
 <title>Fixkosten-Rechner</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700;800&display=swap">
-<style>
-/* VOICE: ruhig, sachlich, ein Werkzeug für die eigenen Finanzen
-   IDEA: Liniennetzplan – jede Funktion ist eine Station auf einer dicken Linie, neue Funktionen = neue Stationen
-   PICTURE: großes Live-Ergebnis neben den Eingaben, Balken aus Linienfarben
-   COLOUR and TYPE: Weiß/Nacht #0e1116, Blau führt, Amber/Rot für Intervalle, Grün für Ersparnis; Figtree 800 + Figtree
-   LAYOUT: Kopf mit Linie + Stationen, darunter zwei Spalten (Liste | Ergebnis), unter 900px gestapelt */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#111418,#eef0f3);--mute:light-dark(#5b6270,#9aa3b2);--line:light-dark(#e4e6ea,#262c36);--card:light-dark(#f5f6f8,#161b23);--blue:#0a5cff;--red:#e6261f;--amber:#ffb400;--green:#00a05a}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
-.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
-h1,h2{font-weight:800;line-height:1.05;text-wrap:balance;margin:0}h2{font-size:22px}
-input,select,button{font:inherit;font-size:16px;color:inherit}
-input,select{min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);padding:0 12px;width:100%}
-input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<style>
-.top{padding-bottom:0}
-.top h1{font-size:clamp(32px,5vw,48px)}
-.sub{color:var(--mute);margin:8px 0 0}
-.metro{position:relative;display:flex;gap:clamp(24px,6vw,72px);margin-top:28px;padding:0 4px 18px;flex-wrap:wrap}
-.metro::before{content:"";position:absolute;left:0;right:0;top:15px;height:10px;border-radius:5px;background:var(--blue)}
-.stop{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:6px;background:none;border:0;padding:0;cursor:pointer;text-decoration:none;color:var(--mute);font-weight:700;min-height:44px}
-.stop i{width:40px;height:40px;border-radius:50%;background:var(--bg);border:6px solid var(--blue);display:block;transition:transform .2s}
-.stop[aria-current=page]{color:var(--ink)}.stop[aria-current=page] i{background:var(--blue);box-shadow:0 0 0 4px var(--bg),0 0 0 7px var(--blue);transform:scale(1.05)}
-.stop.soon{cursor:default;opacity:.55}.stop.soon i{border-style:dashed;border-color:var(--mute)}
-.status{position:absolute;right:4px;top:-30px;font-size:13px;color:var(--mute);display:flex;gap:10px;align-items:center}
-.status button{background:none;border:0;color:var(--blue);font-weight:700;cursor:pointer;padding:6px 0;font-size:13px}
-</style>
 <header class="band top"><div class="wrap">
   <h1>Fixkosten-Rechner</h1>
   <p class="sub">Alles, was regelmäßig abgeht – auf den Monat heruntergerechnet.</p>
@@ -51,35 +21,6 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
   </nav>
 </div></header>
 
-<style>
-.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
-@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.res{order:-1}}
-.res{position:sticky;top:16px;background:var(--card);border-radius:18px;padding:clamp(20px,3vw,32px)}
-@media(max-width:900px){.res{position:static}}
-.big{font-size:clamp(40px,7vw,64px);font-weight:800;line-height:1;margin:6px 0 4px;font-variant-numeric:tabular-nums}
-.lbl{color:var(--mute);font-size:14px;font-weight:500}
-.bar{display:flex;height:22px;border-radius:11px;overflow:hidden;background:var(--line);margin:22px 0 16px}
-.bar span{height:100%;transition:width .3s}
-.legend{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.legend li{display:flex;align-items:center;gap:10px;font-size:15px}
-.legend li b{margin-left:auto;font-weight:700}
-.dot{width:14px;height:14px;border-radius:50%;flex:none}
-.yr{display:flex;justify-content:space-between;border-top:1.5px solid var(--line);margin-top:16px;padding-top:12px;font-weight:700}
-.add{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1.2fr) minmax(0,1.2fr) auto;gap:8px;margin:16px 0 24px}
-.btn{min-height:44px;border:0;border-radius:10px;background:var(--blue);color:#fff;font-weight:700;padding:0 18px;cursor:pointer;white-space:nowrap}
-.btn.ghost{background:none;color:var(--blue);border:1.5px solid var(--line)}
-@media(max-width:700px){.add{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.add .n{grid-column:1/-1}.add .btn{grid-column:1/-1}}
-.list{display:grid;gap:8px}
-.row{display:grid;grid-template-columns:6px minmax(0,2fr) minmax(0,1fr) minmax(0,1.2fr) minmax(0,1.2fr) 44px;gap:8px;align-items:center}
-.row .tag{align-self:stretch;border-radius:3px}
-.row .del{width:44px;height:44px;border:0;border-radius:10px;background:none;color:var(--mute);cursor:pointer;font-size:22px}
-.row .del:hover{color:var(--red);background:var(--card)}
-.row .pm{grid-column:2/-1;font-size:13px;color:var(--mute);margin:-4px 0 6px}
-@media(max-width:700px){.row{grid-template-columns:6px minmax(0,1fr) minmax(0,1fr) 44px;padding-bottom:8px;border-bottom:1.5px solid var(--line)}.row .tag{grid-row:span 3}.row .nm{grid-column:2/4}.row .ct{grid-column:2/4}}
-.empty{border:2px dashed var(--line);border-radius:14px;padding:28px;text-align:center;color:var(--mute)}
-.empty .btn{margin-top:12px}
-.hint{font-size:13px;color:var(--mute);margin:12px 0 0}
-</style>
 <main>
 <section class="band" id="v-erfassen"><div class="wrap grid">
   <div>
@@ -103,26 +44,6 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
   </aside>
 </div></section>
 
-<style>
-.orow{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,9em) minmax(0,7.5em);gap:12px;align-items:center;padding:12px 0;border-bottom:1.5px solid var(--line)}
-.orow .meta{font-size:13px;color:var(--mute)}
-.orow.off .nm2{text-decoration:line-through;color:var(--mute)}
-.sw{position:relative;width:52px;height:30px;flex:none}
-.sw input{position:absolute;inset:0;opacity:0;margin:0;min-height:0;cursor:pointer;z-index:1}
-.sw span{position:absolute;inset:0;border-radius:15px;background:var(--line);transition:background .2s}
-.sw span::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004;transition:transform .2s}
-.sw input:checked+span{background:var(--blue)}.sw input:checked+span::after{transform:translateX(22px)}
-.sw input:focus-visible+span{outline:3px solid var(--blue);outline-offset:2px}
-.sv{font-weight:700;color:var(--green)}.sv.z{color:var(--mute);font-weight:500}
-@media(max-width:600px){.orow{grid-template-columns:auto minmax(0,1fr) minmax(0,1fr)}.orow .sv{grid-column:3;grid-row:2}.orow .oi{grid-column:2;grid-row:2}}
-.cmp{display:grid;gap:14px;margin:22px 0 6px}
-.cmp .t{display:flex;justify-content:space-between;font-size:14px;color:var(--mute);margin-bottom:4px}
-.cmp .t b{color:var(--ink)}
-.track{height:22px;border-radius:11px;background:var(--line);overflow:hidden}
-.track span{display:block;height:100%;border-radius:11px;transition:width .3s}
-.saveBig{color:var(--green)}
-.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
-</style>
 <section class="band" id="v-optimieren" hidden><div class="wrap grid">
   <div>
     <h2>Was wäre, wenn …</h2>
@@ -145,128 +66,6 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
 </div></section>
 </main>
 
-<script>
-{
-const DIV={m:1,q:3,y:12},IVL={m:'monatlich',q:'vierteljährlich',y:'jährlich'},IVC={m:'var(--blue)',q:'var(--amber)',y:'var(--red)'};
-const CATS=['Wohnen','Mobilität','Versicherung','Abo & Medien','Handy & Internet','Sport & Freizeit','Sonstiges'];
-const SAMPLE=[['Handyvertrag',20,'m','Handy & Internet'],['Spotify',12.99,'m','Abo & Medien'],['Fitnessstudio',35,'m','Sport & Freizeit'],['Kfz-Versicherung',540,'y','Versicherung'],['Kfz-Steuer',140,'y','Mobilität'],['Streaming-Paket',30,'q','Abo & Medien']];
-const $=id=>document.getElementById(id);
-const eur=new Intl.NumberFormat('de-DE',{style:'currency',currency:'EUR'});
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const num=v=>{const n=parseFloat(String(v).replace(/\s/g,'').replace(',','.'));return isFinite(n)&&n>=0?n:0};
-const fmtIn=n=>n==null?'':String(Math.round(n*100)/100).replace('.',',');
-const uid=()=>Math.random().toString(36).slice(2,10);
-let state={items:[]};
-const mon=it=>num(it.amt)/DIV[it.iv];
-const optMon=it=>it.off?0:(it.opt==null?num(it.amt):num(it.opt))/DIV[it.iv];
-const sum=f=>state.items.reduce((a,it)=>a+f(it),0);
-
-$('fCat').innerHTML=CATS.map(c=>`<option>${c}</option>`).join('');
-const catOpts=sel=>CATS.map(c=>`<option${c===sel?' selected':''}>${esc(c)}</option>`).join('');
-const ivOpts=sel=>Object.keys(IVL).map(k=>`<option value="${k}"${k===sel?' selected':''}>${IVL[k]}</option>`).join('');
-
-function renderList(){
-  const L=$('list');
-  if(!state.items.length){L.innerHTML=`<div class="empty">Noch keine Fixkosten eingetragen.<br>Leg oben los – oder schau dir das Tool erst mit Beispielen an.<br><button class="btn ghost" id="sample" type="button">Beispiele laden</button></div>`;return}
-  L.innerHTML=state.items.map(it=>`<div class="row" data-id="${esc(it.id)}">
-    <span class="tag" style="background:${IVC[it.iv]}"></span>
-    <input class="nm" data-f="name" value="${esc(it.name)}" aria-label="Bezeichnung">
-    <input class="num" data-f="amt" inputmode="decimal" value="${esc(fmtIn(it.amt))}" aria-label="Betrag">
-    <select data-f="iv" aria-label="Intervall">${ivOpts(it.iv)}</select>
-    <select class="ct" data-f="cat" aria-label="Kategorie">${catOpts(it.cat)}</select>
-    <button class="del" data-del aria-label="Löschen">×</button>
-    ${it.iv!=='m'?`<div class="pm" data-pm>= ${eur.format(mon(it))} pro Monat</div>`:''}
-  </div>`).join('')+`<p class="hint">Vierteljährliche Beträge werden durch 3 geteilt, jährliche durch 12.</p>`;
-}
-function renderTotals(){
-  const t=sum(mon),by={m:0,q:0,y:0};state.items.forEach(it=>by[it.iv]+=mon(it));
-  $('tot').textContent=eur.format(t);$('totY').textContent=eur.format(t*12);
-  $('cnt').textContent=state.items.length?`${state.items.length} Posten`:'Noch nichts erfasst';
-  $('ivBar').innerHTML=t?Object.keys(by).map(k=>`<span style="width:${by[k]/t*100}%;background:${IVC[k]}"></span>`).join(''):'';
-  const lab={m:'Monatliche Kosten',q:'Vierteljährliche, umgerechnet',y:'Jährliche, umgerechnet'};
-  $('ivLeg').innerHTML=Object.keys(by).map(k=>`<li><span class="dot" style="background:${IVC[k]}"></span>${lab[k]}<b class="num">${eur.format(by[k])}</b></li>`).join('');
-}
-function renderOpt(){
-  const O=$('olist');
-  if(!state.items.length){O.innerHTML=`<div class="empty">Erfasse zuerst deine Fixkosten – dann kannst du hier durchspielen, was sich sparen lässt.<br><a class="btn" style="display:inline-flex;align-items:center;text-decoration:none;margin-top:12px" href="#erfassen">Zum Erfassen</a></div>`}
-  else O.innerHTML=state.items.map(it=>`<div class="orow${it.off?' off':''}" data-id="${esc(it.id)}">
-    <label class="sw"><input type="checkbox" data-f="on"${it.off?'':' checked'} aria-label="${esc(it.name)} behalten"><span></span></label>
-    <div><div class="nm2">${esc(it.name)}</div><div class="meta">${eur.format(num(it.amt))} ${IVL[it.iv]}</div></div>
-    <input class="num oi" data-f="opt" inputmode="decimal" placeholder="${esc(fmtIn(num(it.amt)))}" value="${esc(fmtIn(it.opt))}" aria-label="Neuer Betrag ${IVL[it.iv]}"${it.off?' disabled':''}>
-    <div class="num sv" data-sv></div>
-  </div>`).join('');
-  optTotals();
-}
-function optTotals(){
-  document.querySelectorAll('.orow').forEach(r=>{const it=find(r.dataset.id);if(!it)return;const s=mon(it)-optMon(it),el=r.querySelector('[data-sv]');
-    el.textContent=s>0.004?`−${eur.format(s)}/M`:s<-0.004?`+${eur.format(-s)}/M`:'–';el.className='num sv'+(s>0.004?'':' z')});
-  const b=sum(mon),a=sum(optMon),s=b-a;
-  $('sMon').textContent=eur.format(Math.max(s,0));$('sYr').textContent=s>0.004?`Das sind ${eur.format(s*12)} im Jahr`:'Spiel links mit Schaltern und Beträgen';
-  $('cBefore').textContent=eur.format(b)+' / Monat';$('cAfter').textContent=eur.format(a)+' / Monat';
-  $('bAfter').style.width=(b?Math.min(a/b,1)*100:0)+'%';
-  const dirty=state.items.some(it=>it.off||it.opt!=null);$('apply').disabled=$('resetOpt').disabled=!dirty;
-  $('apply').style.opacity=$('resetOpt').style.opacity=dirty?1:.45;
-}
-const find=id=>state.items.find(i=>i.id===id);
-function renderAll(){renderList();renderTotals();renderOpt()}
-
-/* Rückgängig */
-let prev=null;
-function snapshot(){prev=JSON.stringify(state);$('undo').hidden=false}
-$('undo').addEventListener('click',()=>{if(!prev)return;state=JSON.parse(prev);prev=null;$('undo').hidden=true;renderAll();save()});
-
-/* Erfassen */
-$('addForm').addEventListener('submit',e=>{e.preventDefault();const name=$('fName').value.trim();if(!name)return;
-  state.items.push({id:uid(),name,amt:num($('fAmt').value),iv:$('fIv').value,cat:$('fCat').value,opt:null,off:false});
-  $('fName').value='';$('fAmt').value='';$('fName').focus();renderAll();save()});
-$('list').addEventListener('input',e=>{const r=e.target.closest('.row');if(!r||e.target.tagName==='SELECT')return;const it=find(r.dataset.id),f=e.target.dataset.f;
-  it[f]=f==='amt'?num(e.target.value):e.target.value;const pm=r.querySelector('[data-pm]');if(pm)pm.textContent=`= ${eur.format(mon(it))} pro Monat`;renderTotals();renderOpt();save()});
-$('list').addEventListener('change',e=>{if(e.target.tagName!=='SELECT')return;const it=find(e.target.closest('.row').dataset.id);it[e.target.dataset.f]=e.target.value;renderAll();save()});
-$('list').addEventListener('click',e=>{
-  if(e.target.id==='sample'){state.items=SAMPLE.map(([name,amt,iv,cat])=>({id:uid(),name,amt,iv,cat,opt:null,off:false}));renderAll();save();return}
-  const d=e.target.closest('[data-del]');if(!d)return;snapshot();state.items=state.items.filter(i=>i.id!==d.closest('.row').dataset.id);renderAll();save()});
-
-/* Optimieren */
-$('olist').addEventListener('input',e=>{const r=e.target.closest('.orow');if(!r)return;const it=find(r.dataset.id);
-  if(e.target.dataset.f==='on'){it.off=!e.target.checked;r.classList.toggle('off',it.off);r.querySelector('.oi').disabled=it.off}
-  else{const v=e.target.value.trim();it.opt=v===''?null:num(v)}
-  optTotals();save()});
-let armed=false;
-$('apply').addEventListener('click',()=>{if(!armed){armed=true;$('apply').textContent='Sicher? Nochmal tippen';setTimeout(()=>{armed=false;$('apply').textContent='Als neue Fixkosten übernehmen'},4000);return}
-  armed=false;$('apply').textContent='Als neue Fixkosten übernehmen';snapshot();
-  state.items=state.items.filter(i=>!i.off).map(i=>({...i,amt:i.opt==null?i.amt:num(i.opt),opt:null}));renderAll();save()});
-$('resetOpt').addEventListener('click',()=>{snapshot();state.items.forEach(i=>{i.opt=null;i.off=false});renderOpt();save()});
-
-/* Ansichten */
-function route(){const v=location.hash==='#optimieren'?'optimieren':'erfassen';
-  $('v-erfassen').hidden=v!=='erfassen';$('v-optimieren').hidden=v!=='optimieren';
-  document.querySelectorAll('.stop[data-v]').forEach(a=>a.dataset.v===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
-window.addEventListener('hashchange',route);route();
-
-/* Speichern: Claude-Datenbank (privat, geräteübergreifend), sonst Browser */
-const KEY='fixkosten-v1';let ref=null,mode='local',timer=null,busy=false,again=false;
-const setS=t=>$('saveState').textContent=t;
-function save(){clearTimeout(timer);setS('Ungespeichert…');timer=setTimeout(flush,600)}
-async function flush(){if(busy){again=true;return}busy=true;
-  try{if(ref){await ref.set({items:state.items,updated:Date.now()});setS('Gespeichert')}
-    else{localStorage.setItem(KEY,JSON.stringify(state));setS('Nur in diesem Browser gespeichert')}}
-  catch(err){setS('Speichern fehlgeschlagen')}
-  busy=false;if(again){again=false;flush()}}
-function loadLocal(){try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&Array.isArray(s.items))state=s}catch(e){}}
-async function init(){
-  let done=false;const to=setTimeout(()=>{if(!done){done=true;loadLocal();renderAll();setS('Offline – nur in diesem Browser')}},10000);
-  try{const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
-    if(db&&user){const id=await user.id();ref=db.collection('data/users/'+id).doc('fixkosten');
-      mode='db';
-      try{const snap=await ref.get();const d=snap&&(typeof snap.data==='function'?snap.data():(snap.data!==undefined?snap.data:snap));
-        if(d&&Array.isArray(d.items))state={items:d.items}}catch(e){/* noch kein Dokument */}}
-  }catch(e){ref=null}
-  if(done)return;done=true;clearTimeout(to);
-  if(mode!=='db')loadLocal();
-  renderAll();setS(mode==='db'?'Gespeichert':'Nur in diesem Browser gespeichert')}
-renderAll();
-if(window.claude&&claude.use)init();else{loadLocal();renderAll();setS('Nur in diesem Browser gespeichert')}
-}
-</script>
+<script src="app.js"></script>
 </body>
 </html>

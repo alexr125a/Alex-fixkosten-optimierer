@@ -24,11 +24,14 @@ Das Tool soll später um weitere Funktionen („Stationen“) erweitert werden.
 - Navigation als U-Bahn-Linie: jede Funktion = eine Station, neue Funktionen = neue Stationen
 - ⚠️ Version 1 speichert über `claude.use("db")` (nur im Claude-Artefakt verfügbar) mit Fallback auf `localStorage`. Außerhalb von Claude muss das durch reine lokale Speicherung ersetzt werden.
 
-## Offen – zuerst mit mir klären
-- [ ] Welche Funktionen gehören in Version 1 für Freunde (z. B. Einkommen gegenüberstellen, Fälligkeiten von Jahreszahlungen, Kategorien-Diagramm)?
-- [ ] Dateistruktur: bei einfachem HTML/CSS/JS bleiben oder ein Framework? (Bitte einfach halten und Vor-/Nachteile erklären)
-- [ ] Name des Tools
-- [ ] Offline-Nutzung / „App“ auf dem iPhone (PWA)
+## Geklärt (06.12.2026) – Freunde-Version
+- [x] **Name:** „Alex' Fixkosten Optimierer“
+- [x] **Funktionen:** Erfassen + Optimieren wie bisher, neu dazu nur **Export/Import** (Backup als Datei).
+      Später möglich: Einkommen gegenüberstellen, Kategorien-Diagramm, Fälligkeiten von Jahreszahlungen
+- [x] **Technik:** einfaches HTML/CSS/JS ohne Framework und ohne Bau-Schritt – drei Dateien:
+      `index.html` (Aufbau), `style.css` (Aussehen), `app.js` (Logik)
+- [x] **PWA/Offline:** später, erst die Funktionen fertig bauen
+- Projektordner: `~/Desktop/fixkosten-optimierer`
 
 ## Arbeitsweise
 - Kleine Schritte, nach jedem Schritt kurz erklären und testen lassen
