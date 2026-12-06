@@ -72,7 +72,12 @@
       <h2>Daten sichern</h2>
       <p class="hint">Deine Fixkosten liegen nur in diesem Browser auf diesem Gerät. Mit einem Backup nimmst du sie auf ein anderes Gerät mit. Zuletzt gesichert: <b id="bkLast">noch nie</b></p>
     </div>
-    <button class="btn ghost" id="exportBtn" type="button">Backup herunterladen</button>
+    <div class="acts">
+      <button class="btn ghost" id="exportBtn" type="button">Backup herunterladen</button>
+      <button class="btn ghost" id="importBtn" type="button">Backup laden</button>
+      <!-- unsichtbares Datei-Feld: öffnet die Dateiauswahl, wenn man „Backup laden“ drückt -->
+      <input type="file" id="importFile" accept=".json,application/json" hidden>
+    </div>
   </div>
   <p class="hint" id="exportInfo" aria-live="polite"></p>
 </div></footer>

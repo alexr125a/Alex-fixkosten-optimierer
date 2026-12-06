@@ -23,6 +23,6 @@ Online: https://alexr125a.github.io/Alex-fixkosten-optimierer/
 - **Erfassen:** Bezeichnung, Betrag, Intervall (monatlich / vierteljährlich ÷ 3 / jährlich ÷ 12), Kategorie; Summe pro Monat und Jahr
 - **Optimieren:** Posten wegschalten oder neuen Betrag eintragen → Ersparnis; „Als neue Fixkosten übernehmen“ (mit Rückgängig)
 - Aufbau bewusst einfach: Kosten eingeben → Button „Kosten optimieren“ → Optimieren-Ansicht mit „Zurück“; keine Menüleiste
-- **Daten sichern** (Export als JSON-Datei) ganz unten auf jeder Ansicht
+- **Daten sichern** ganz unten auf jeder Ansicht: Export als JSON-Datei, Import mit Prüfung, Nachfrage und Rückgängig
 - Akzentfarbe **Orange** (`--accent` in `style.css`)
-- Als Nächstes: **Import**. Später möglich: Einkommen gegenüberstellen, Kategorien-Diagramm, Fälligkeiten von Jahreszahlungen
+- Später möglich: Einkommen gegenüberstellen, Kategorien-Diagramm, Fälligkeiten von Jahreszahlungen

@@ -65,7 +65,7 @@ function renderAll(){renderList();renderTotals();renderOpt();renderBackup()}
 /* Rückgängig */
 let prev=null;
 function snapshot(){prev=JSON.stringify(state);$('undo').hidden=false}
-$('undo').addEventListener('click',()=>{if(!prev)return;state=JSON.parse(prev);prev=null;$('undo').hidden=true;renderAll();save()});
+$('undo').addEventListener('click',()=>{if(!prev)return;state=JSON.parse(prev);prev=null;$('undo').hidden=true;$('exportInfo').textContent='';renderAll();save()});
 
 /* Erfassen */
 $('addForm').addEventListener('submit',e=>{e.preventDefault();const name=$('fName').value.trim();if(!name)return;
@@ -130,6 +130,54 @@ $('exportBtn').addEventListener('click',()=>{
   try{localStorage.setItem(LAST_KEY,new Date().toISOString())}catch(err){}
   renderBackup();
   $('exportInfo').textContent=`Datei „${a.download}“ erstellt – schau in deinen Downloads nach.`;
+});
+
+/* Sichern: Backup-Datei wieder laden (Import) */
+
+// „Backup laden“ drückt das unsichtbare Datei-Feld → die Dateiauswahl geht auf
+$('importBtn').addEventListener('click',()=>$('importFile').click());
+
+// Ein Posten aus der Datei wird geprüft und aufgeräumt, bevor er übernommen wird.
+// So kann eine kaputte oder veränderte Datei das Tool nicht durcheinanderbringen.
+function cleanItem(it){
+  return {
+    id:typeof it.id==='string'&&it.id?it.id:uid(),
+    name:String(it.name??'').slice(0,100),
+    amt:num(it.amt),
+    iv:it.iv in DIV?it.iv:'m',                  // unbekanntes Intervall → monatlich
+    cat:CATS.includes(it.cat)?it.cat:'Sonstiges',
+    opt:it.opt==null?null:num(it.opt),
+    off:it.off===true
+  };
+}
+
+$('importFile').addEventListener('change',async()=>{
+  const file=$('importFile').files[0];
+  $('importFile').value='';                      // damit man dieselbe Datei nochmal wählen kann
+  if(!file)return;                               // Auswahl abgebrochen
+  const info=$('exportInfo');
+
+  // 1. Datei lesen und prüfen, ob es ein Backup von diesem Tool ist
+  let backup;
+  try{backup=JSON.parse(await file.text())}catch(err){backup=null}
+  if(!backup||backup.app!=='fixkosten-optimierer'||!Array.isArray(backup.items)){
+    info.textContent=`„${file.name}“ ist kein Backup von diesem Tool – nichts geändert.`;
+    return;
+  }
+
+  // 2. Nachfragen, bevor die aktuellen Daten ersetzt werden
+  const n=backup.items.length;
+  const when=backup.exportiert?` vom ${new Date(backup.exportiert).toLocaleDateString('de-DE')}`:'';
+  const ok=confirm(`Backup${when} mit ${n} Posten laden?\n\n`+
+    (state.items.length?`Deine aktuellen ${state.items.length} Posten werden dabei ersetzt.`:'Aktuell ist noch nichts erfasst.'));
+  if(!ok){info.textContent='Laden abgebrochen – nichts geändert.';return}
+
+  // 3. Übernehmen – vorher Zwischenstand merken, damit „Rückgängig“ funktioniert
+  snapshot();
+  state={items:backup.items.map(cleanItem)};
+  renderAll();
+  save();
+  info.textContent=`${n} Posten aus „${file.name}“ geladen. Oben auf „Rückgängig“ tippen, um den vorherigen Stand zurückzuholen.`;
 });
 
 /* Ansichten: Eingeben oder Optimieren.
