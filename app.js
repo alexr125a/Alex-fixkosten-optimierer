@@ -58,9 +58,65 @@ function optTotals(){
   $('bAfter').style.width=(b?Math.min(a/b,1)*100:0)+'%';
   const dirty=state.items.some(it=>it.off||it.opt!=null);$('apply').disabled=$('resetOpt').disabled=!dirty;
   $('apply').style.opacity=$('resetOpt').style.opacity=dirty?1:.45;
+  renderCats(); // Kuchendiagramm bei jeder Änderung mitziehen
+}
+
+/* Kuchendiagramm (Ring) nach Kategorien – zeigt die Kosten NACH der Optimierung.
+   Trick: Jedes Kategorie-Stück ist ein Kreis, von dem nur ein Teil der Linie
+   gezeichnet wird (stroke-dasharray). stroke-dashoffset schiebt das Stück an seine Stelle. */
+const R=60, RING=2*Math.PI*R, GAP=2;   // Radius, Umfang, Lücke zwischen den Stücken
+const donutParts=CATS.map((c,i)=>{
+  const circle=document.createElementNS('http://www.w3.org/2000/svg','circle');
+  circle.setAttribute('cx',80);circle.setAttribute('cy',80);circle.setAttribute('r',R);
+  circle.setAttribute('fill','none');circle.setAttribute('stroke-width',24);
+  circle.setAttribute('stroke',`var(--cat-${i+1})`);
+  const title=document.createElementNS('http://www.w3.org/2000/svg','title'); // Tooltip beim Drüberfahren
+  circle.appendChild(title);
+  return {circle,title};
+});
+const donutEmpty=`<circle cx="80" cy="80" r="${R}" fill="none" stroke="var(--line)" stroke-width="24"/>`;
+$('donut').innerHTML=donutEmpty;
+donutParts.forEach(p=>$('donut').appendChild(p.circle));
+
+function renderCats(){
+  // 1. Monatliche Kosten pro Kategorie zusammenzählen (nach Optimierung)
+  const perCat=CATS.map(c=>state.items.filter(it=>it.cat===c).reduce((a,it)=>a+optMon(it),0));
+  const total=perCat.reduce((a,v)=>a+v,0);
+  const used=perCat.filter(v=>v>0).length;
+  // 2. Ringstücke setzen – immer in derselben Reihenfolge, damit jede Kategorie ihre Farbe behält
+  let offset=0;
+  perCat.forEach((v,i)=>{
+    const part=donutParts[i], len=total?v/total*RING:0;
+    const dash=v>0?(used>1?Math.max(len-GAP,0.5):len):0;   // 2px Lücke zwischen den Stücken
+    part.circle.style.strokeDasharray=`${dash} ${RING}`;
+    part.circle.style.strokeDashoffset=-offset;
+    part.title.textContent=`${CATS[i]}: ${eur.format(v)} pro Monat (${total?Math.round(v/total*100):0} %)`;
+    offset+=len;
+  });
+  $('donutTot').textContent=eur.format(total);
+  // 3. Legende darunter: Name, Betrag, Anteil – nur Kategorien mit Kosten
+  $('catLeg').innerHTML=perCat.map((v,i)=>v>0?`<li><span class="dot" style="background:var(--cat-${i+1})"></span>${esc(CATS[i])}<b class="num">${eur.format(v)}</b><span class="pct">${Math.round(v/total*100)} %</span></li>`:'').join('')
+    ||'<li class="lbl">Noch keine Kosten</li>';
 }
 const find=id=>state.items.find(i=>i.id===id);
 function renderAll(){renderList();renderTotals();renderOpt();renderBackup()}
+
+/* Schalter „Kategorien“: ein = Kategorie-Felder + Diagramm, aus = alles ausgeblendet.
+   Die Kategorien der Posten bleiben dabei erhalten – sie werden nur nicht angezeigt.
+   Die Einstellung merkt sich der Browser extra (nicht in der Speichern-Datei). */
+const CAT_KEY='fixkosten-kategorien';
+let showCats=true;
+try{showCats=localStorage.getItem(CAT_KEY)!=='aus'}catch(err){}
+function applyCats(){
+  document.body.classList.toggle('no-cats',!showCats); // CSS blendet je nach Klasse aus
+  $('catToggle').checked=showCats;
+}
+$('catToggle').addEventListener('change',e=>{
+  showCats=e.target.checked;
+  try{localStorage.setItem(CAT_KEY,showCats?'an':'aus')}catch(err){}
+  applyCats();
+});
+applyCats();
 
 /* Rückgängig */
 let prev=null;
@@ -69,7 +125,7 @@ $('undo').addEventListener('click',()=>{if(!prev)return;state=JSON.parse(prev);p
 
 /* Erfassen */
 $('addForm').addEventListener('submit',e=>{e.preventDefault();const name=$('fName').value.trim();if(!name)return;
-  state.items.push({id:uid(),name,amt:num($('fAmt').value),iv:$('fIv').value,cat:$('fCat').value,opt:null,off:false});
+  state.items.push({id:uid(),name,amt:num($('fAmt').value),iv:$('fIv').value,cat:showCats?$('fCat').value:'Sonstiges',opt:null,off:false});
   $('fName').value='';$('fAmt').value='';$('fName').focus();renderAll();save()});
 $('list').addEventListener('input',e=>{const r=e.target.closest('.row');if(!r||e.target.tagName==='SELECT')return;const it=find(r.dataset.id),f=e.target.dataset.f;
   it[f]=f==='amt'?num(e.target.value):e.target.value;const pm=r.querySelector('[data-pm]');if(pm)pm.textContent=`= ${eur.format(mon(it))} pro Monat`;renderTotals();renderOpt();save()});
@@ -129,12 +185,12 @@ $('exportBtn').addEventListener('click',()=>{
   // 4. Merken, wann gesichert wurde
   try{localStorage.setItem(LAST_KEY,new Date().toISOString())}catch(err){}
   renderBackup();
-  $('exportInfo').textContent=`Datei „${a.download}“ erstellt – schau in deinen Downloads nach.`;
+  $('exportInfo').textContent=`Gespeichert als „${a.download}“ – du findest die Datei in deinen Downloads.`;
 });
 
 /* Sichern: Backup-Datei wieder laden (Import) */
 
-// „Backup laden“ drückt das unsichtbare Datei-Feld → die Dateiauswahl geht auf
+// „Laden“ drückt das unsichtbare Datei-Feld → die Dateiauswahl geht auf
 $('importBtn').addEventListener('click',()=>$('importFile').click());
 
 // Ein Posten aus der Datei wird geprüft und aufgeräumt, bevor er übernommen wird.
@@ -161,14 +217,14 @@ $('importFile').addEventListener('change',async()=>{
   let backup;
   try{backup=JSON.parse(await file.text())}catch(err){backup=null}
   if(!backup||backup.app!=='fixkosten-optimierer'||!Array.isArray(backup.items)){
-    info.textContent=`„${file.name}“ ist kein Backup von diesem Tool – nichts geändert.`;
+    info.textContent=`„${file.name}“ ist keine Datei von diesem Tool – nichts geändert.`;
     return;
   }
 
   // 2. Nachfragen, bevor die aktuellen Daten ersetzt werden
   const n=backup.items.length;
   const when=backup.exportiert?` vom ${new Date(backup.exportiert).toLocaleDateString('de-DE')}`:'';
-  const ok=confirm(`Backup${when} mit ${n} Posten laden?\n\n`+
+  const ok=confirm(`Gespeicherte Daten${when} mit ${n} Posten laden?\n\n`+
     (state.items.length?`Deine aktuellen ${state.items.length} Posten werden dabei ersetzt.`:'Aktuell ist noch nichts erfasst.'));
   if(!ok){info.textContent='Laden abgebrochen – nichts geändert.';return}
 
@@ -196,13 +252,14 @@ window.addEventListener('hashchange',route);route();
    Kein Server, kein Konto – niemand außer dir sieht die Daten.
    Der Schlüssel bleibt "fixkosten-v1", damit schon gespeicherte Daten erhalten bleiben. */
 const KEY='fixkosten-v1';
+// Oben neben dem Namen erscheint nur etwas, wenn das Speichern NICHT klappt
 const setS=t=>$('saveState').textContent=t;
 
 // Wird nach jeder Änderung aufgerufen und schreibt alles sofort in den Browser-Speicher.
 function save(){
   try{
     localStorage.setItem(KEY,JSON.stringify(state));
-    setS('Auf diesem Gerät gespeichert');
+    setS(''); // alles gut → kein Hinweis nötig
   }catch(err){
     // z. B. privater Modus in Safari oder Speicher voll
     setS('Speichern nicht möglich');
@@ -214,7 +271,7 @@ function load(){
   try{
     const saved=JSON.parse(localStorage.getItem(KEY)||'null');
     if(saved&&Array.isArray(saved.items))state={items:saved.items};
-    setS('Auf diesem Gerät gespeichert');
+    setS(''); // alles gut → kein Hinweis nötig
   }catch(err){
     setS('Speichern nicht möglich');
   }

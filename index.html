@@ -12,15 +12,18 @@
 
 <header class="band top"><div class="wrap">
   <h1>Alex’ Fixkosten Optimierer</h1>
-  <p class="sub">Alles, was regelmäßig abgeht – auf den Monat heruntergerechnet.</p>
-  <p class="status"><span id="saveState">Lädt…</span><button id="undo" hidden>Rückgängig</button></p>
+  <p class="status"><span id="saveState"></span><button id="undo" hidden>Rückgängig</button></p>
 </div></header>
 
 <main>
 <!-- Ansicht 1: Kosten eingeben -->
 <section class="band" id="v-erfassen"><div class="wrap grid">
   <div>
-    <h2>Deine Fixkosten</h2>
+    <div class="head-row">
+      <h2>Deine Fixkosten</h2>
+      <!-- Schalter: Kategorien ein-/ausblenden -->
+      <label class="tgl"><span class="sw"><input type="checkbox" id="catToggle" checked><span></span></span>Kategorien</label>
+    </div>
     <form class="add" id="addForm" autocomplete="off">
       <input class="n" id="fName" placeholder="z. B. Handyvertrag" aria-label="Bezeichnung" required>
       <input id="fAmt" inputmode="decimal" placeholder="Betrag €" aria-label="Betrag in Euro" required>
@@ -62,20 +65,30 @@
       <button class="btn ghost" id="resetOpt">Alles zurücksetzen</button>
     </div>
   </aside>
+  <!-- Kuchendiagramm: Kosten nach Kategorie, ändert sich live beim Optimieren -->
+  <section class="res cat-card" id="catCard" aria-labelledby="catTitle">
+    <h3 class="lbl" id="catTitle">Nach Kategorien</h3>
+    <div class="lbl">nach deiner Optimierung, pro Monat</div>
+    <div class="donut-wrap">
+      <svg class="donut" viewBox="0 0 160 160" role="img" aria-labelledby="catTitle"><g id="donut" transform="rotate(-90 80 80)"></g></svg>
+      <div class="donut-mid"><b class="num" id="donutTot">0 €</b><span>pro Monat</span></div>
+    </div>
+    <ul class="legend" id="catLeg"></ul>
+  </section>
 </div></section>
 </main>
 
-<!-- Ganz unten, auf jeder Ansicht: Daten sichern -->
+<!-- Ganz unten, auf jeder Ansicht: Speichern & Laden -->
 <footer class="band foot"><div class="wrap">
   <div class="backup">
     <div>
-      <h2>Daten sichern</h2>
-      <p class="hint">Deine Fixkosten liegen nur in diesem Browser auf diesem Gerät. Mit einem Backup nimmst du sie auf ein anderes Gerät mit. Zuletzt gesichert: <b id="bkLast">noch nie</b></p>
+      <h2>Speichern &amp; Laden</h2>
+      <p class="hint">Deine Fixkosten liegen nur auf diesem Gerät. „Speichern“ lädt sie als Datei herunter, mit „Laden“ holst du sie zurück – auch auf einem anderen Gerät. Zuletzt gespeichert: <b id="bkLast">noch nie</b></p>
     </div>
     <div class="acts">
-      <button class="btn ghost" id="exportBtn" type="button">Backup herunterladen</button>
-      <button class="btn ghost" id="importBtn" type="button">Backup laden</button>
-      <!-- unsichtbares Datei-Feld: öffnet die Dateiauswahl, wenn man „Backup laden“ drückt -->
+      <button class="btn ghost" id="exportBtn" type="button">Speichern</button>
+      <button class="btn ghost" id="importBtn" type="button">Laden</button>
+      <!-- unsichtbares Datei-Feld: öffnet die Dateiauswahl, wenn man „Laden“ drückt -->
       <input type="file" id="importFile" accept=".json,application/json" hidden>
     </div>
   </div>
