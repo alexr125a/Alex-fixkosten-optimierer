@@ -42,7 +42,20 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
 .row .del{width:44px;height:44px;border:0;border-radius:10px;background:none;color:var(--mute);cursor:pointer;font-size:22px}
 .row .del:hover{color:var(--red);background:var(--card)}
 .row .pm{grid-column:2/-1;font-size:13px;color:var(--mute);margin:-4px 0 6px}
-@media(max-width:700px){.row{grid-template-columns:6px minmax(0,1fr) minmax(0,1fr) 44px;padding-bottom:8px;border-bottom:1.5px solid var(--line)}.row .tag{grid-row:span 3}.row .nm{grid-column:2/4}.row .ct{grid-column:2/4}}
+/* Handy: jeder Posten über 3 Zeilen, jedes Feld bekommt einen festen Platz
+   Zeile 1: Bezeichnung        | ×
+   Zeile 2: Betrag | Intervall
+   Zeile 3: Kategorie                                      */
+@media(max-width:700px){
+  .row{grid-template-columns:6px minmax(0,.8fr) minmax(0,1.2fr) 44px;padding-bottom:8px;border-bottom:1.5px solid var(--line)}
+  .row .tag{grid-column:1;grid-row:1/4}
+  .row .nm{grid-column:2/4;grid-row:1}
+  .row .del{grid-column:4;grid-row:1}
+  .row [data-f=amt]{grid-column:2;grid-row:2}
+  .row [data-f=iv]{grid-column:3;grid-row:2}
+  .row .ct{grid-column:2/4;grid-row:3}
+  .row .pm{grid-column:2/-1;grid-row:4}
+}
 .empty{border:2px dashed var(--line);border-radius:14px;padding:28px;text-align:center;color:var(--mute)}
 .empty .btn{margin-top:12px}
 .hint{font-size:13px;color:var(--mute);margin:12px 0 0}
