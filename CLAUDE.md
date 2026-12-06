@@ -26,4 +26,6 @@ Online: https://alexr125a.github.io/Alex-fixkosten-optimierer/
 - **Daten sichern** ganz unten auf jeder Ansicht: Export als JSON-Datei, Import mit Prüfung, Nachfrage und Rückgängig
 - Schalter **„Kategorien“**: blendet Kategorie-Felder und das Kuchendiagramm (Optimieren-Ansicht, live nach Optimierung) ein/aus; Farben pro Kategorie als `--cat-1…7` in `style.css`, auf Farbsehschwäche geprüft
 - Akzentfarbe **Orange** (`--accent` in `style.css`)
+- Symbol pro Kategorie (`ICON` in `app.js`, nur Anzeige – gespeichert wird der Name)
+- Weiche Animationen (Zahlen zählen hoch, Posten gleiten rein/raus, Ansichtswechsel); aus bei „Bewegung reduzieren“
 - Später möglich: Einkommen gegenüberstellen, Fälligkeiten von Jahreszahlungen

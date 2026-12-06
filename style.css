@@ -11,6 +11,11 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,syste
 h1,h2{font-weight:800;line-height:1.05;text-wrap:balance;margin:0}h2{font-size:22px}
 input,select,button{font:inherit;font-size:16px;color:inherit}
 input,select{min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);padding:0 12px;width:100%}
+/* Auswahlfelder: Safari zeichnet sie sonst im eigenen Apple-Stil (kleiner, anderer Rahmen).
+   appearance:none schaltet das ab → sie sehen aus wie die Eingabefelder.
+   Den Pfeil nach unten malen wir dann selbst als kleines Bild rechts im Feld. */
+select{appearance:none;-webkit-appearance:none;height:44px;padding-right:28px;cursor:pointer;text-overflow:ellipsis;
+  background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%238a929e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 10px center}
 input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -25,7 +30,7 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
 .big{font-size:clamp(40px,7vw,64px);font-weight:800;line-height:1;margin:6px 0 4px;font-variant-numeric:tabular-nums}
 .lbl{color:var(--mute);font-size:14px;font-weight:500}
 .bar{display:flex;height:22px;border-radius:11px;overflow:hidden;background:var(--line);margin:22px 0 16px}
-.bar span{height:100%;transition:width .3s}
+.bar span{height:100%;transition:width .6s cubic-bezier(.22,1,.36,1)}
 .legend{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .legend li{display:flex;align-items:center;gap:10px;font-size:15px}
 .legend li b{margin-left:auto;font-weight:700}
@@ -73,7 +78,7 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
 .cmp .t{display:flex;justify-content:space-between;font-size:14px;color:var(--mute);margin-bottom:4px}
 .cmp .t b{color:var(--ink)}
 .track{height:22px;border-radius:11px;background:var(--line);overflow:hidden}
-.track span{display:block;height:100%;border-radius:11px;transition:width .3s}
+.track span{display:block;height:100%;border-radius:11px;transition:width .6s cubic-bezier(.22,1,.36,1)}
 .saveBig{color:var(--green)}
 .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
 
@@ -109,7 +114,10 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
 .tgl .sw{display:inline-block}
 
 /* Kategorien aus: Kategorie-Felder und Diagramm verschwinden, Raster ohne Kategorie-Spalte */
-.no-cats #fCat,.no-cats .row .ct,.no-cats #catCard{display:none}
+.no-cats #fCat,.no-cats .row .ct,.no-cats #catCard,.no-cats .ico{display:none}
+/* Kategorie-Symbole */
+.ico{display:inline-block;width:1.4em;text-align:center;margin-right:4px;font-size:1.05em}
+.legend .ico{margin-right:-4px}
 .no-cats .add{grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1.2fr) auto}
 .no-cats .row{grid-template-columns:6px minmax(0,2fr) minmax(0,1fr) minmax(0,1.2fr) 44px}
 @media(max-width:700px){
@@ -131,7 +139,7 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
 .cat-card h3{margin:0;font-weight:700;color:var(--ink);font-size:15px}
 .donut-wrap{position:relative;width:200px;max-width:100%;margin:18px auto 20px}
 .donut{display:block;width:100%;height:auto}
-.donut circle{transition:stroke-dasharray .35s,stroke-dashoffset .35s}
+.donut circle{transition:stroke-dasharray .6s cubic-bezier(.22,1,.36,1),stroke-dashoffset .6s cubic-bezier(.22,1,.36,1)}
 .donut-mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 .donut-mid b{font-size:20px;font-weight:800}
 .donut-mid span{font-size:12px;color:var(--mute)}
