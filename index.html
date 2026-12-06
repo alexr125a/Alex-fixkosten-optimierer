@@ -13,15 +13,11 @@
 <header class="band top"><div class="wrap">
   <h1>Alex’ Fixkosten Optimierer</h1>
   <p class="sub">Alles, was regelmäßig abgeht – auf den Monat heruntergerechnet.</p>
-  <nav class="metro" aria-label="Funktionen">
-    <span class="status"><span id="saveState">Lädt…</span><button id="undo" hidden>Rückgängig</button></span>
-    <a class="stop" href="#erfassen" data-v="erfassen"><i></i>Erfassen</a>
-    <a class="stop" href="#optimieren" data-v="optimieren"><i></i>Optimieren</a>
-    <span class="stop soon" title="Hier kommen weitere Funktionen dazu"><i></i>Nächste Station</span>
-  </nav>
+  <p class="status"><span id="saveState">Lädt…</span><button id="undo" hidden>Rückgängig</button></p>
 </div></header>
 
 <main>
+<!-- Ansicht 1: Kosten eingeben -->
 <section class="band" id="v-erfassen"><div class="wrap grid">
   <div>
     <h2>Deine Fixkosten</h2>
@@ -41,11 +37,14 @@
     <div class="bar" id="ivBar"></div>
     <ul class="legend" id="ivLeg"></ul>
     <div class="yr"><span>Pro Jahr</span><span class="num" id="totY"></span></div>
+    <a class="btn wide" href="#optimieren">Kosten optimieren →</a>
   </aside>
 </div></section>
 
+<!-- Ansicht 2: Optimieren (erreichbar über den Button oben) -->
 <section class="band" id="v-optimieren" hidden><div class="wrap grid">
   <div>
+    <a class="back" href="#erfassen">← Zurück zu deinen Fixkosten</a>
     <h2>Was wäre, wenn …</h2>
     <p class="hint" style="margin:6px 0 10px">Schalter aus = Posten kündigen. Neuen Betrag eintragen = günstiger machen. Deine erfassten Fixkosten bleiben unverändert, bis du übernimmst.</p>
     <div id="olist"></div>
@@ -55,7 +54,7 @@
     <div class="big saveBig" id="sMon">0 €</div>
     <div class="lbl" id="sYr"></div>
     <div class="cmp">
-      <div><div class="t"><span>Jetzt</span><b class="num" id="cBefore"></b></div><div class="track"><span id="bBefore" style="background:var(--blue);width:100%"></span></div></div>
+      <div><div class="t"><span>Jetzt</span><b class="num" id="cBefore"></b></div><div class="track"><span id="bBefore" style="background:var(--accent);width:100%"></span></div></div>
       <div><div class="t"><span>Nach Optimierung</span><b class="num" id="cAfter"></b></div><div class="track"><span id="bAfter" style="background:var(--green)"></span></div></div>
     </div>
     <div class="acts">
@@ -65,6 +64,18 @@
   </aside>
 </div></section>
 </main>
+
+<!-- Ganz unten, auf jeder Ansicht: Daten sichern -->
+<footer class="band foot"><div class="wrap">
+  <div class="backup">
+    <div>
+      <h2>Daten sichern</h2>
+      <p class="hint">Deine Fixkosten liegen nur in diesem Browser auf diesem Gerät. Mit einem Backup nimmst du sie auf ein anderes Gerät mit. Zuletzt gesichert: <b id="bkLast">noch nie</b></p>
+    </div>
+    <button class="btn ghost" id="exportBtn" type="button">Backup herunterladen</button>
+  </div>
+  <p class="hint" id="exportInfo" aria-live="polite"></p>
+</div></footer>
 
 <script src="app.js"></script>
 </body>

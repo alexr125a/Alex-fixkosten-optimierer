@@ -1,9 +1,9 @@
-/* VOICE: ruhig, sachlich, ein Werkzeug für die eigenen Finanzen
-   IDEA: Liniennetzplan – jede Funktion ist eine Station auf einer dicken Linie, neue Funktionen = neue Stationen
-   PICTURE: großes Live-Ergebnis neben den Eingaben, Balken aus Linienfarben
-   COLOUR and TYPE: Weiß/Nacht #0e1116, Blau führt, Amber/Rot für Intervalle, Grün für Ersparnis; Figtree 800 + Figtree
-   LAYOUT: Kopf mit Linie + Stationen, darunter zwei Spalten (Liste | Ergebnis), unter 900px gestapelt */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#111418,#eef0f3);--mute:light-dark(#5b6270,#9aa3b2);--line:light-dark(#e4e6ea,#262c36);--card:light-dark(#f5f6f8,#161b23);--blue:#0a5cff;--red:#e6261f;--amber:#ffb400;--green:#00a05a}
+/* Aussehen: ruhig, sachlich, ein Werkzeug für die eigenen Finanzen
+   Farben: Orange ist die Akzentfarbe (Knöpfe, Schalter, monatliche Kosten),
+   Türkis/Violett für vierteljährlich/jährlich, Grün für Ersparnis. Schrift: Figtree.
+   Aufbau: Kopf, darunter zwei Spalten (Liste | Ergebnis), unter 900px gestapelt, ganz unten „Daten sichern“. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#111418,#eef0f3);--mute:light-dark(#5b6270,#9aa3b2);--line:light-dark(#e4e6ea,#262c36);--card:light-dark(#f5f6f8,#161b23);--accent:#ff6b00;--accent-ink:light-dark(#c2410c,#ff8a3d);--on-accent:#1a1206;--teal:#0ea5a4;--violet:#7c4dff;--red:#e6261f;--green:#00a05a}
+/* --accent = Orange für Flächen · --accent-ink = Orange für Schrift (dunkler, damit gut lesbar) · --on-accent = Schrift auf orangen Knöpfen */
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
@@ -11,20 +11,14 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,syste
 h1,h2{font-weight:800;line-height:1.05;text-wrap:balance;margin:0}h2{font-size:22px}
 input,select,button{font:inherit;font-size:16px;color:inherit}
 input,select{min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);padding:0 12px;width:100%}
-input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .top{padding-bottom:0}
 .top h1{font-size:clamp(32px,5vw,48px)}
 .sub{color:var(--mute);margin:8px 0 0}
-.metro{position:relative;display:flex;gap:clamp(24px,6vw,72px);margin-top:28px;padding:0 4px 18px;flex-wrap:wrap}
-.metro::before{content:"";position:absolute;left:0;right:0;top:15px;height:10px;border-radius:5px;background:var(--blue)}
-.stop{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:6px;background:none;border:0;padding:0;cursor:pointer;text-decoration:none;color:var(--mute);font-weight:700;min-height:44px}
-.stop i{width:40px;height:40px;border-radius:50%;background:var(--bg);border:6px solid var(--blue);display:block;transition:transform .2s}
-.stop[aria-current=page]{color:var(--ink)}.stop[aria-current=page] i{background:var(--blue);box-shadow:0 0 0 4px var(--bg),0 0 0 7px var(--blue);transform:scale(1.05)}
-.stop.soon{cursor:default;opacity:.55}.stop.soon i{border-style:dashed;border-color:var(--mute)}
-.status{position:absolute;right:4px;top:-30px;font-size:13px;color:var(--mute);display:flex;gap:10px;align-items:center}
-.status button{background:none;border:0;color:var(--blue);font-weight:700;cursor:pointer;padding:6px 0;font-size:13px}
+.status{display:flex;gap:10px;align-items:center;min-height:32px;margin:10px 0 0;font-size:13px;color:var(--mute)}
+.status button{background:none;border:0;color:var(--accent-ink);font-weight:700;cursor:pointer;padding:6px 0;font-size:13px}
 .grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
 @media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.res{order:-1}}
 .res{position:sticky;top:16px;background:var(--card);border-radius:18px;padding:clamp(20px,3vw,32px)}
@@ -39,8 +33,8 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
 .dot{width:14px;height:14px;border-radius:50%;flex:none}
 .yr{display:flex;justify-content:space-between;border-top:1.5px solid var(--line);margin-top:16px;padding-top:12px;font-weight:700}
 .add{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1.2fr) minmax(0,1.2fr) auto;gap:8px;margin:16px 0 24px}
-.btn{min-height:44px;border:0;border-radius:10px;background:var(--blue);color:#fff;font-weight:700;padding:0 18px;cursor:pointer;white-space:nowrap}
-.btn.ghost{background:none;color:var(--blue);border:1.5px solid var(--line)}
+.btn{min-height:44px;border:0;border-radius:10px;background:var(--accent);color:var(--on-accent);font-weight:700;padding:0 18px;cursor:pointer;white-space:nowrap}
+.btn.ghost{background:none;color:var(--accent-ink);border:1.5px solid var(--line)}
 @media(max-width:700px){.add{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.add .n{grid-column:1/-1}.add .btn{grid-column:1/-1}}
 .list{display:grid;gap:8px}
 .row{display:grid;grid-template-columns:6px minmax(0,2fr) minmax(0,1fr) minmax(0,1.2fr) minmax(0,1.2fr) 44px;gap:8px;align-items:center}
@@ -59,8 +53,8 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
 .sw input{position:absolute;inset:0;opacity:0;margin:0;min-height:0;cursor:pointer;z-index:1}
 .sw span{position:absolute;inset:0;border-radius:15px;background:var(--line);transition:background .2s}
 .sw span::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004;transition:transform .2s}
-.sw input:checked+span{background:var(--blue)}.sw input:checked+span::after{transform:translateX(22px)}
-.sw input:focus-visible+span{outline:3px solid var(--blue);outline-offset:2px}
+.sw input:checked+span{background:var(--accent)}.sw input:checked+span::after{transform:translateX(22px)}
+.sw input:focus-visible+span{outline:3px solid var(--accent);outline-offset:2px}
 .sv{font-weight:700;color:var(--green)}.sv.z{color:var(--mute);font-weight:500}
 @media(max-width:600px){.orow{grid-template-columns:auto minmax(0,1fr) minmax(0,1fr)}.orow .sv{grid-column:3;grid-row:2}.orow .oi{grid-column:2;grid-row:2}}
 .cmp{display:grid;gap:14px;margin:22px 0 6px}
@@ -70,3 +64,15 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
 .track span{display:block;height:100%;border-radius:11px;transition:width .3s}
 .saveBig{color:var(--green)}
 .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
+
+
+/* Knopf „Kosten optimieren“ unter der Summe und „Zurück“-Link */
+.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.btn.wide{width:100%;margin-top:20px}
+.back{display:inline-block;color:var(--accent-ink);font-weight:700;text-decoration:none;padding:10px 0;margin-bottom:8px}
+.btn:disabled{opacity:.45;cursor:default}
+
+/* Ganz unten: Daten sichern */
+.foot{border-top:1.5px solid var(--line)}
+.backup{display:flex;gap:16px 32px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.backup .hint{max-width:60ch;margin-top:6px}

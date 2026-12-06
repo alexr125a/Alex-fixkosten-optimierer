@@ -1,5 +1,5 @@
 {
-const DIV={m:1,q:3,y:12},IVL={m:'monatlich',q:'vierteljährlich',y:'jährlich'},IVC={m:'var(--blue)',q:'var(--amber)',y:'var(--red)'};
+const DIV={m:1,q:3,y:12},IVL={m:'monatlich',q:'vierteljährlich',y:'jährlich'},IVC={m:'var(--accent)',q:'var(--teal)',y:'var(--violet)'};
 const CATS=['Wohnen','Mobilität','Versicherung','Abo & Medien','Handy & Internet','Sport & Freizeit','Sonstiges'];
 const SAMPLE=[['Handyvertrag',20,'m','Handy & Internet'],['Spotify',12.99,'m','Abo & Medien'],['Fitnessstudio',35,'m','Sport & Freizeit'],['Kfz-Versicherung',540,'y','Versicherung'],['Kfz-Steuer',140,'y','Mobilität'],['Streaming-Paket',30,'q','Abo & Medien']];
 const $=id=>document.getElementById(id);
@@ -60,7 +60,7 @@ function optTotals(){
   $('apply').style.opacity=$('resetOpt').style.opacity=dirty?1:.45;
 }
 const find=id=>state.items.find(i=>i.id===id);
-function renderAll(){renderList();renderTotals();renderOpt()}
+function renderAll(){renderList();renderTotals();renderOpt();renderBackup()}
 
 /* Rückgängig */
 let prev=null;
@@ -89,10 +89,59 @@ $('apply').addEventListener('click',()=>{if(!armed){armed=true;$('apply').textCo
   state.items=state.items.filter(i=>!i.off).map(i=>({...i,amt:i.opt==null?i.amt:num(i.opt),opt:null}));renderAll();save()});
 $('resetOpt').addEventListener('click',()=>{snapshot();state.items.forEach(i=>{i.opt=null;i.off=false});renderOpt();save()});
 
-/* Ansichten */
-function route(){const v=location.hash==='#optimieren'?'optimieren':'erfassen';
-  $('v-erfassen').hidden=v!=='erfassen';$('v-optimieren').hidden=v!=='optimieren';
-  document.querySelectorAll('.stop[data-v]').forEach(a=>a.dataset.v===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
+/* Sichern: Backup als Datei herunterladen */
+const LAST_KEY='fixkosten-letztes-backup'; // merkt sich, wann zuletzt gesichert wurde
+
+// Datum von heute als 2026-12-06 – für den Dateinamen
+function today(){
+  const d=new Date();
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+
+// Zeigt unten an, wann zuletzt gesichert wurde
+function renderBackup(){
+  let last=null;
+  try{last=localStorage.getItem(LAST_KEY)}catch(err){}
+  $('bkLast').textContent=last?new Date(last).toLocaleDateString('de-DE'):'noch nie';
+  $('exportBtn').disabled=!state.items.length; // ohne Posten gibt es nichts zu sichern
+}
+
+$('exportBtn').addEventListener('click',()=>{
+  // 1. Alles, was ins Backup soll, in ein Objekt packen
+  const backup={
+    app:'fixkosten-optimierer',      // daran erkennt der Import später eine passende Datei
+    version:1,                       // falls sich das Format einmal ändert
+    exportiert:new Date().toISOString(),
+    items:state.items
+  };
+  // 2. Daraus Text machen und als Datei (Blob) verpacken
+  const text=JSON.stringify(backup,null,2); // null,2 = schön eingerückt, gut lesbar
+  const file=new Blob([text],{type:'application/json'});
+  // 3. Unsichtbaren Download-Link bauen, anklicken, wieder entfernen
+  const url=URL.createObjectURL(file);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download=`fixkosten-${today()}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000); // Speicher wieder freigeben
+  // 4. Merken, wann gesichert wurde
+  try{localStorage.setItem(LAST_KEY,new Date().toISOString())}catch(err){}
+  renderBackup();
+  $('exportInfo').textContent=`Datei „${a.download}“ erstellt – schau in deinen Downloads nach.`;
+});
+
+/* Ansichten: Eingeben oder Optimieren.
+   Die Adresse endet auf #optimieren, wenn man den Button drückt –
+   so funktioniert auch die Zurück-Taste vom Browser/iPhone. */
+const VIEWS=['erfassen','optimieren'];
+function route(){
+  const wanted=location.hash.slice(1);                 // "#optimieren" → "optimieren"
+  const v=VIEWS.includes(wanted)?wanted:'erfassen';    // alles andere → Eingeben
+  VIEWS.forEach(name=>$('v-'+name).hidden=name!==v);   // nur die gewählte Ansicht zeigen
+  window.scrollTo(0,0);                                // neue Ansicht von oben zeigen
+}
 window.addEventListener('hashchange',route);route();
 
 /* Speichern: nur im Browser auf diesem Gerät (localStorage).
