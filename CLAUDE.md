@@ -1,4 +1,4 @@
-# Fixkosten-Rechner – Projektkontext für Claude Code
+# Alex’ Fixkosten Optimierer – Projektkontext für Claude Code
 
 ## Worum es geht
 Ein Web-Tool, mit dem man seine regelmäßigen Kosten erfasst, auf den Monat umrechnet und durchspielt, wo man sparen kann.
